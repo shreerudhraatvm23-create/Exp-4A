@@ -10,258 +10,175 @@
 
 # PROGRAM for LPF,HPF,BPF, BSF
 
+~~~
+
 clc;
-
 clear;
-
 close;
 
+// DESIGN OF FIR DIGITAL FILTERS USING RECTANGULAR WINDOW
+// LPF, HPF, BPF AND BSF
 
-
+// Given specifications
 N = 21;
-
-M = 10;
+M = (N-1)/2;
 
 fc = 0.3;
-
 f1 = 0.2;
-
 f2 = 0.5;
 
-n = (0:N-1)';
-
+// Rectangular Window
 w = ones(N,1);
 
+// Time index
+n = (0:N-1)';
 
+// LPF DESIGN
 hLP = zeros(N,1);
 
 for k = 1:N
-
     if n(k) == M then
-    
         hLP(k) = fc;
-        
     else
-    
         hLP(k) = sin(%pi*fc*(n(k)-M)) / ...
-        
                  (%pi*(n(k)-M));
     end
-    
 end
 
 hLP = hLP .* w;
 
-
+// HPF DESIGN
 hHP = zeros(N,1);
 
 for k = 1:N
-
     if n(k) == M then
-    
-        hHP(k) = 1 - fc;
-        
+        hHP(k) = 1-fc;
     else
-    
         hHP(k) = -sin(%pi*fc*(n(k)-M)) / ...
-        
-                 (%pi*(n(k)-M));
+                  (%pi*(n(k)-M));
     end
-    
 end
 
 hHP = hHP .* w;
 
-
+// BPF DESIGN
 hBP = zeros(N,1);
 
 for k = 1:N
-
     if n(k) == M then
-    
-        hBP(k) = f2 - f1;
-        
+        hBP(k) = f2-f1;
     else
-    
         hBP(k) = (sin(%pi*f2*(n(k)-M)) - ...
-        
                   sin(%pi*f1*(n(k)-M))) / ...
-                  
-                 (%pi*(n(k)-M));
+                  (%pi*(n(k)-M));
     end
-    
 end
 
 hBP = hBP .* w;
 
-
+// BSF DESIGN
 hBS = zeros(N,1);
 
 for k = 1:N
-
     if n(k) == M then
-    
-        hBS(k) = 1 - f2 + f1;
-        
+        hBS(k) = 1-f2+f1;
     else
-    
         hBS(k) = (sin(%pi*f1*(n(k)-M)) - ...
-        
                   sin(%pi*f2*(n(k)-M))) / ...
-                  
-                 (%pi*(n(k)-M));
+                  (%pi*(n(k)-M));
     end
-    
 end
 
 hBS = hBS .* w;
 
-
+// DISPLAY FILTER COEFFICIENTS
 disp("LPF Coefficients:");
-
 disp(hLP);
 
 disp("HPF Coefficients:");
-
 disp(hHP);
 
 disp("BPF Coefficients:");
-
 disp(hBP);
 
 disp("BSF Coefficients:");
-
 disp(hBS);
 
-
+// IMPULSE RESPONSE PLOTS
 scf(1);
-
 clf();
 
 subplot(2,2,1);
-
-plot2d3(n, hLP);
-
-xtitle("LPF Impulse Response", "n", "hLP(n)");
-
+plot2d3(n,hLP);
+xtitle("LPF Impulse Response","n","Amplitude");
 xgrid();
 
 subplot(2,2,2);
-
-plot2d3(n, hHP);
-
-xtitle("HPF Impulse Response", "n", "hHP(n)");
-
+plot2d3(n,hHP);
+xtitle("HPF Impulse Response","n","Amplitude");
 xgrid();
 
 subplot(2,2,3);
-
-plot2d3(n, hBP);
-
-xtitle("BPF Impulse Response", "n", "hBP(n)");
-
+plot2d3(n,hBP);
+xtitle("BPF Impulse Response","n","Amplitude");
 xgrid();
 
 subplot(2,2,4);
-
-plot2d3(n, hBS);
-
-xtitle("BSF Impulse Response", "n", "hBS(n)");
-
+plot2d3(n,hBS);
+xtitle("BSF Impulse Response","n","Amplitude");
 xgrid();
 
+// FREQUENCY RESPONSE USING FFT
+L = 1024;
 
-xLP = zeros(1024,1);
+HLP = fft(hLP,L);
+HHP = fft(hHP,L);
+HBP = fft(hBP,L);
+HBS = fft(hBS,L);
 
-xHP = zeros(1024,1);
+// Normalized frequency
+f = (0:L/2)' / L;
 
-xBP = zeros(1024,1);
+// Magnitude response
+magLP = abs(HLP(1:L/2+1));
+magHP = abs(HHP(1:L/2+1));
+magBP = abs(HBP(1:L/2+1));
+magBS = abs(HBS(1:L/2+1));
 
-xBS = zeros(1024,1);
-
-xLP(1:N) = hLP;
-
-xHP(1:N) = hHP;
-
-xBP(1:N) = hBP;
-
-xBS(1:N) = hBS;
-
-
-HLP = fft(xLP, 1);
-
-HHP = fft(xHP, 1);
-
-HBP = fft(xBP, 1);
-
-HBS = fft(xBS, 1);
-
-
-f = (0:511)' / 512;
-
-magLP = abs(HLP(1:512));
-
-magHP = abs(HHP(1:512));
-
-magBP = abs(HBP(1:512));
-
-magBS = abs(HBS(1:512));
-
-
+// FREQUENCY RESPONSE PLOTS
 scf(2);
-
 clf();
 
 subplot(2,2,1);
-
-plot(f, magLP);
-
-xtitle("LPF Frequency Response", ...
-
-       "Frequency / pi", "Magnitude");
-       
+plot(f,magLP);
+xtitle("LPF Frequency Response","Frequency / pi","Magnitude");
 xgrid();
 
-
 subplot(2,2,2);
-
-plot(f, magHP);
-
-xtitle("HPF Frequency Response", ...
-
-       "Frequency / pi", "Magnitude");
-       
+plot(f,magHP);
+xtitle("HPF Frequency Response","Frequency / pi","Magnitude");
 xgrid();
 
 subplot(2,2,3);
-
-plot(f, magBP);
-
-xtitle("BPF Frequency Response", ...
-
-       "Frequency / pi", "Magnitude");
-       
+plot(f,magBP);
+xtitle("BPF Frequency Response","Frequency / pi","Magnitude");
 xgrid();
 
 subplot(2,2,4);
-
-plot(f, magBS);
-
-xtitle("BSF Frequency Response", ...
-
-       "Frequency / pi", "Magnitude");
-       
+plot(f,magBS);
+xtitle("BSF Frequency Response","Frequency / pi","Magnitude");
 xgrid();
 
+disp("FIR Filter Design Completed Successfully");
+
+~~~
 
 # OUTPUT for LPF,HPF,BPF, BSF
 
-<img width="1906" height="1009" alt="image" src="https://github.com/user-attachments/assets/2e8c74c6-99a3-458f-98d9-1810b6fc669a" />
+<img width="881" height="567" alt="image" src="https://github.com/user-attachments/assets/1a007086-d42d-4d16-8ae8-4d0e53ed29f4" />
 
-
-<img width="1899" height="1000" alt="image" src="https://github.com/user-attachments/assets/e3b42232-1795-45a5-9f19-f47d17bb02c7" />
 
 
 # RESULT
 
- Thus, The Program to generate design of low pass FIR digital filter using SCILAB has been executed .
+Thus, the FIR digital filters (Low Pass Filter, High Pass Filter, Band Pass Filter and Band Stop Filter) were successfully designed and implemented using the Rectangular Window method in Scilab. The impulse responses and frequency responses were obtained and plotted successfully.
